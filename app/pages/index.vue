@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Button from "@/components/ui/RedButton.vue";
 import CardShowcase from "~/components/index/CardShowcase.vue";
+import Faq from "~/components/index/Faq.vue";
 import Steps from "~/components/index/Steps.vue";
 
 function loginWithGoogle() {
@@ -27,12 +28,13 @@ function loginWithGoogle() {
     </section>
 
     <Steps />
+    <Faq/>
 </template>
 
 <style scoped>
 
 .index {
-    background: #FAF6EF;
+    background: var(--color-background-cream);
     display: flex;
     height: 80svh;
     flex-direction: column;
@@ -49,12 +51,12 @@ function loginWithGoogle() {
     gap: 1rem;
     & .index-title {
         font-size: clamp(1.3rem, 8vw + 0.22rem, 3.5rem);
-        color: #321B24;
+        color: var(--color-heading);
         font-family: Georgia, "Times New Roman", serif;
         line-height: 1.12;
     }
     & .index-subtitle {
-        color: #6F6765;
+        color: var(--color-text-landing-muted);
         line-height: 1.6;
     }
     & button {
@@ -63,16 +65,16 @@ function loginWithGoogle() {
 }
 
 .text-danger {
-    color: #90274C;
+    color: var(--color-brand-wine);
     font-weight: 600;
 }
 
 .index :deep(.btn-romantic) {
-    background-color: #90274C;
+    background-color: var(--color-brand-wine);
 }
 
 .index :deep(.btn-romantic:hover) {
-    background-color: #67213E;
+    background-color: var(--color-brand-wine-dark);
 }
 
 .btn-gradient-overlay {

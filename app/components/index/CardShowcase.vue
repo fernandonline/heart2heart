@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import QrLogo from './Qr-logo.vue';
+import QrLogo from '../ui/Qr-logo.vue';
 </script>
 
 <template>
@@ -46,7 +46,7 @@ import QrLogo from './Qr-logo.vue';
     bottom: 68px;
     left: 10%;
     height: 100px;
-    background: #E8C7C7;
+    background: var(--color-envelope);
     clip-path: polygon(0 100%, 50% 0, 100% 100%);
 }
 
@@ -57,9 +57,9 @@ import QrLogo from './Qr-logo.vue';
     bottom: 0;
     left: 10%;
     height: 100px;
-    border: 1px solid #DED6CE;
+    border: 1px solid var(--color-border-soft);
     border-radius: 0.35rem 0.35rem 0.75rem 0.75rem;
-    background: #F2DDDC;
+    background: var(--color-background-blush-deep);
     box-shadow: 0 0.5rem 1rem rgba(50, 27, 36, 0.12);
 }
 
@@ -107,7 +107,7 @@ import QrLogo from './Qr-logo.vue';
     bottom: 0;
     left: 10%;
     height: 100px;
-    background: #E8C7C7;
+    background: var(--color-envelope);
     clip-path: polygon(0 0, 50% 72%, 100% 0, 100% 100%, 0 100%);
 }
 
@@ -120,7 +120,7 @@ import QrLogo from './Qr-logo.vue';
 
 .product-title {
     margin-top: 0.5rem;
-    color: #321B24;
+    color: var(--color-heading);
     font-family: Georgia, "Times New Roman", serif;
     font-size: 1.25rem;
     text-align: center;
@@ -129,7 +129,7 @@ import QrLogo from './Qr-logo.vue';
 .product-description {
     max-width: 28ch;
     margin: 0.5rem auto;
-    color: #6F6765;
+    color: var(--color-text-landing-muted);
     font-size: 0.9rem;
     line-height: 1.5;
     text-align: center;

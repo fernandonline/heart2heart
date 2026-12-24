@@ -21,7 +21,7 @@
 
 .btn-romantic:hover {
   color: var(--white);
-  background-color: #f7234a;
+  background-color: var(--color-brand-hover);
 }
 
 </style>

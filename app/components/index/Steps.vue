@@ -1,5 +1,6 @@
 <template>
     <section class="steps-section">
+        <h2 class="steps-heading">Veja como funciona</h2>
         <div class="steps-container">
             <article v-for="step in steps" :key="step.number" class="step-card">
                 <span class="step-number">{{ step.number }}</span>
@@ -20,12 +21,12 @@ const steps = [
   {
     number: 2,
     title: 'Gere o QR Code',
-    description: 'Receba um código único para o seu cartão digital.'
+    description: 'Receba um link único para o seu cartão digital.'
   },
   {
     number: 3,
-    title: 'Compartilhe o amor',
-    description: 'Envie o QR Code e surpreenda quem você ama.'
+    title: 'Compartilhe!',
+    description: 'Envie o link ou o QR Code e surpreenda quem você ama.'
   }
 ];
 </script>
@@ -33,8 +34,15 @@ const steps = [
 <style scoped>
 .steps-section {
   padding: 3rem 0;
-  margin-top: 3rem;
   background: white;
+}
+
+.steps-heading {
+  margin-bottom: 2rem;
+  color: var(--color-heading);
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  text-align: center;
 }
 
 .steps-container {
@@ -65,9 +73,9 @@ const steps = [
   justify-content: center;
   width: 80px;
   height: 80px;
-  background: rgba(13, 110, 253, 0.1);
+  background: var(--color-envelope);
   border-radius: 50%;
-  color: #000;
+  color: var(--color-black);
   font-size: 2.5rem;
   font-weight: bold;
   margin-bottom: 1rem;
@@ -75,12 +83,12 @@ const steps = [
 
 .step-title {
   font-weight: bold;
-  color: #212529;
+  color: var(--color-text-primary);
   margin-bottom: 0.5rem;
 }
 
 .step-description {
-  color: #6c757d;
+  color: var(--color-text-muted);
   margin: 0;
 }
 </style>

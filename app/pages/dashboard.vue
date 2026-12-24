@@ -134,18 +134,18 @@ onMounted(() => {
   padding: 1rem 1.25rem;
   border-radius: 0.75rem;
   text-align: center;
-  background: #f1f3f5;
-  color: #343a40;
+  background: var(--color-neutral-100);
+  color: var(--color-text-secondary);
 }
 
 .dashboard-status--error {
-  background: #f8d7da;
-  color: #842029;
+  background: var(--color-error-background);
+  color: var(--color-error-text);
 }
 
 .dashboard-status--info {
-  background: #cff4fc;
-  color: #055160;
+  background: var(--color-info-background);
+  color: var(--color-info-text);
 }
 
 .card-container {
@@ -175,12 +175,12 @@ onMounted(() => {
   min-height: 190px;
   flex-direction: column;
   padding: 1rem;
-  background: #f8f9fa;
+  background: var(--color-neutral-50);
 }
 
 .dashboard-card-title {
   margin-bottom: 0.5rem;
-  color: #212529;
+  color: var(--color-text-primary);
   font-size: 1.15rem;
 }
 
@@ -190,7 +190,7 @@ onMounted(() => {
   -webkit-box-orient: vertical;
   overflow: hidden;
   margin-bottom: 1rem;
-  color: #495057;
+  color: var(--color-text-body);
   line-height: 1.5;
 }
 
@@ -260,7 +260,7 @@ onMounted(() => {
   bottom: calc(100% + 0.4rem);
   min-width: 9rem;
   padding: 0.35rem;
-  border: 1px solid #dee2e6;
+  border: 1px solid var(--color-neutral-300);
   border-radius: 0.5rem;
   background: white;
   box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.15);
@@ -273,13 +273,13 @@ onMounted(() => {
   border: 0;
   border-radius: 0.3rem;
   background: transparent;
-  color: #212529;
+  color: var(--color-text-primary);
   text-align: left;
   cursor: pointer;
 }
 
 .dashboard-card-menu-item:hover:not(:disabled) {
-  background: #f1f3f5;
+  background: var(--color-neutral-100);
 }
 
 .dashboard-card-menu-item:disabled {

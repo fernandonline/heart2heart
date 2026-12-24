@@ -78,17 +78,17 @@ function enviar() {
 }
 
 .form-step h2 {
-  color: #212529;
+  color: var(--color-text-primary);
   font-size: 1.25rem;
 }
 
 .form-step input[type="file"] {
   width: 100%;
   padding: 0.8rem;
-  border: 1px dashed #d49aa5;
+  border: 1px dashed var(--color-upload-border);
   border-radius: 0.65rem;
-  background: #fff8f9;
-  color: #495057;
+  background: var(--color-upload-background);
+  color: var(--color-text-body);
 }
 
 .preview {
@@ -97,8 +97,8 @@ function enviar() {
   gap: 0.5rem;
   padding: 1rem;
   border-radius: 0.75rem;
-  background: #f8f9fa;
-  color: #6c757d;
+  background: var(--color-neutral-50);
+  color: var(--color-text-muted);
   text-align: center;
 }
 
@@ -124,7 +124,7 @@ function enviar() {
 }
 
 .btn-proximo:hover:not(:disabled) {
-  background: #d91f48;
+  background: var(--color-brand-action-hover);
 }
 
 .btn-proximo:disabled {

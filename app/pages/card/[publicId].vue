@@ -71,16 +71,16 @@ onMounted(async () => {
 }
 
 .public-card-status--error {
-  background: #f8d7da;
-  color: #842029;
+  background: var(--color-error-background);
+  color: var(--color-error-text);
 }
 
 .public-card {
   width: 100%;
   overflow: hidden;
   border-radius: 1rem;
-  background: #f8f9fa;
-  color: #212529;
+  background: var(--color-neutral-50);
+  color: var(--color-text-primary);
   box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.25);
 }
 
@@ -104,7 +104,7 @@ onMounted(async () => {
 
 .public-card-message {
   margin: 0;
-  color: #495057;
+  color: var(--color-text-body);
   font-size: 1.1rem;
   line-height: 1.6;
   white-space: pre-wrap;

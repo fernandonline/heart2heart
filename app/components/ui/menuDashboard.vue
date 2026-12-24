@@ -29,6 +29,6 @@
 }
 
 .dashboard-menu-link:hover {
-    background: #f7234a;
+    background: var(--color-brand-hover);
 }
 </style>

@@ -10,8 +10,8 @@
   .grid-background {
     position: absolute;
     inset: 0;
-    background-image: linear-gradient(to right, #FFFFFF08, transparent 1px),
-      linear-gradient(to bottom, #FFFFFF08, transparent 1px);
+    background-image: linear-gradient(to right, var(--color-grid-overlay), transparent 1px),
+      linear-gradient(to bottom, var(--color-grid-overlay), transparent 1px);
     background-size: 20px 30px;
     pointer-events: none;
   }

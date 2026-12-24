@@ -63,7 +63,7 @@ function enviar() {
 }
 
 .form-step h2 {
-  color: #212529;
+  color: var(--color-text-primary);
   font-size: 1.25rem;
 }
 
@@ -73,7 +73,7 @@ function enviar() {
 }
 
 .form-group label {
-  color: #343a40;
+  color: var(--color-text-secondary);
   font-weight: 600;
 }
 
@@ -81,10 +81,10 @@ function enviar() {
   width: 100%;
   min-height: 2.8rem;
   padding: 0.65rem 0.75rem;
-  border: 1px solid #ced4da;
+  border: 1px solid var(--color-neutral-400);
   border-radius: 0.55rem;
   background: white;
-  color: #212529;
+  color: var(--color-text-primary);
   font: inherit;
 }
 
@@ -107,7 +107,7 @@ function enviar() {
 }
 
 .btn-proximo:hover:not(:disabled) {
-  background: #d91f48;
+  background: var(--color-brand-action-hover);
 }
 
 .btn-proximo:disabled {

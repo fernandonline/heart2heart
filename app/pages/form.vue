@@ -179,7 +179,7 @@ async function processarTudo() {
 .form-page {
   min-height: calc(100vh - 4.5rem);
   padding: clamp(1.5rem, 5vw, 4rem) 1rem;
-  background: #fceded;
+  background: var(--color-background-pink);
 }
 
 .form-container {
@@ -199,12 +199,12 @@ async function processarTudo() {
 
 .form-heading h1 {
   margin-bottom: 0.5rem;
-  color: #212529;
+  color: var(--color-text-primary);
   font-size: clamp(1.5rem, 4vw, 2rem);
 }
 
 .form-heading p {
-  color: #6c757d;
+  color: var(--color-text-muted);
   line-height: 1.5;
 }
 
@@ -226,7 +226,7 @@ async function processarTudo() {
   height: 0.4rem;
   margin-bottom: 0.65rem;
   border-radius: 99px;
-  background: #e9ecef;
+  background: var(--color-neutral-200);
   transition: background-color 200ms ease;
 }
 
@@ -239,7 +239,7 @@ async function processarTudo() {
   display: flex;
   align-items: baseline;
   gap: 0.4rem;
-  color: #6c757d;
+  color: var(--color-text-muted);
   font-size: 0.875rem;
 }
 
@@ -263,8 +263,8 @@ async function processarTudo() {
   margin-bottom: 1rem;
   padding: 0.85rem 1rem;
   border-radius: 0.6rem;
-  background: #f8d7da;
-  color: #842029;
+  background: var(--color-error-background);
+  color: var(--color-error-text);
 }
 
 .wizard-content {
@@ -274,10 +274,10 @@ async function processarTudo() {
 .btn-voltar {
   margin-top: 1rem;
   padding: 0.65rem 1rem;
-  border: 1px solid #ced4da;
+  border: 1px solid var(--color-neutral-400);
   border-radius: 0.6rem;
   background: white;
-  color: #495057;
+  color: var(--color-text-body);
   font: inherit;
   cursor: pointer;
   transition: background-color 150ms ease, border-color 150ms ease;
@@ -285,7 +285,7 @@ async function processarTudo() {
 
 .btn-voltar:hover {
   border-color: var(--ruby-red);
-  background: #fff5f6;
+  background: var(--color-button-hover-background);
 }
 
 .processing {
@@ -297,20 +297,20 @@ async function processarTudo() {
 }
 
 .processing h2 {
-  color: #212529;
+  color: var(--color-text-primary);
   font-size: 1.25rem;
 }
 
 .processing p {
   max-width: 28rem;
-  color: #6c757d;
+  color: var(--color-text-muted);
   line-height: 1.5;
 }
 
 .processing-spinner {
   width: 2.25rem;
   height: 2.25rem;
-  border: 3px solid #f8cbd3;
+  border: 3px solid var(--color-spinner-track);
   border-top-color: var(--ruby-red);
   border-radius: 50%;
   animation: spin 750ms linear infinite;
