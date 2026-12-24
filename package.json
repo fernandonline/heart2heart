@@ -20,5 +20,10 @@
   "devDependencies": {
     "@types/node": "^26.6.6",
     "baseline-browser-mapping": "^2.11.35"
+  },
+  "overrides": {
+    "@mapbox/node-pre-gyp": {
+      "tar": "^8.0.2"
+    }
   }
 }
