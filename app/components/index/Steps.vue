@@ -1,6 +1,6 @@
 <template>
     <section class="steps-section">
-        <h2 class="steps-heading">Veja como funciona</h2>
+        <h2 class="steps-heading">como funciona</h2>
         <div class="steps-container">
             <article v-for="step in steps" :key="step.number" class="step-card">
                 <span class="step-number">{{ step.number }}</span>

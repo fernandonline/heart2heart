@@ -13,6 +13,14 @@ const cards = ref([])
 const carregando = ref(true)
 const erro = ref('')
 const deleting = ref(null)
+const createdAtFormatter = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' })
+
+function formatCreatedAt(value) {
+  const createdAt = new Date(value)
+  return Number.isNaN(createdAt.getTime())
+    ? 'Data indisponível'
+    : createdAtFormatter.format(createdAt)
+}
 
 async function loadingCards() {
   carregando.value = true;
@@ -78,6 +86,9 @@ onMounted(() => {
 
               <div class="dashboard-card-content">
                 <h2 class="dashboard-card-title">{{ card.title }}</h2>
+                <time class="dashboard-card-created-at" :datetime="card.createdAt">
+                  Criado em {{ formatCreatedAt(card.createdAt) }}
+                </time>
                 <p class="dashboard-card-message">{{ card.message }}</p>
 
                 <div class="dashboard-card-actions">
@@ -182,6 +193,13 @@ onMounted(() => {
   margin-bottom: 0.5rem;
   color: var(--color-text-primary);
   font-size: 1.15rem;
+}
+
+.dashboard-card-created-at {
+  display: block;
+  margin-bottom: 0.75rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
 }
 
 .dashboard-card-message {

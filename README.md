@@ -32,11 +32,11 @@ Aplicação Nuxt 4 em um único repositório:
 | Rota | Sessão | Função |
 |---|---|---|
 | `POST /api/cards/create` | Sim | Valida e cria um cartão e, se necessário, o usuário |
-| `GET /api/cards/mycard` | Sim | Lista os cartões ativos do usuário |
+| `GET /api/cards/mycard` | Sim | Lista os cartões ativos, incluindo a data escolhida e `createdAt` |
 | `GET /api/cards/:publicId` | Não | Retorna imagem, título, data e mensagem do cartão ativo |
 | `DELETE /api/cards/:id` | Sim, proprietário | Desativa o cartão |
 
-Os títulos são limitados a 100 caracteres e as mensagens a 5.000. O cartão guarda o identificador público, a URL da imagem, o conteúdo e o estado de exclusão; o usuário é identificado pelo ID do Google.
+Os títulos são limitados a 100 caracteres e as mensagens a 5.000. `date` é a data escolhida pelo usuário; `createdAt` registra automaticamente quando o cartão foi criado. O cartão também guarda o identificador público, a URL da imagem, o conteúdo e o estado de exclusão; o usuário é identificado pelo ID do Google.
 
 ## Stack
 

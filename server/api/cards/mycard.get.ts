@@ -28,6 +28,7 @@ export default defineEventHandler(async (event) => {
     message: card.message,
     title: card.title,
     date: card.date,
+    createdAt: card.createdAt,
     url: getPublicCardUrl(siteOrigin, card.publicId)
   }))
 })
