@@ -14,7 +14,7 @@ function loginWithGoogle() {
         <div class="index-text">
             <h2 class="index-title">Surpreenda alguém especial</h2>
                 <p class="index-subtitle">
-                    Crie um card digital com foto, titulo, mensagem e compartilhe seu carinho enviando o QR code com
+                Crie um card digital com foto, título e mensagem. Compartilhe seu carinho pelo QR code e faça
                     <span class="text-danger"> uma surpresa inesquecível</span>
                 </p>
 
@@ -30,32 +30,49 @@ function loginWithGoogle() {
 </template>
 
 <style scoped>
+
 .index {
-    background: #fceded;
+    background: #FAF6EF;
     display: flex;
+    height: 80svh;
     flex-direction: column;
     align-items: center;
-    padding: 1.5rem;
-    padding-top: 3rem;
+    gap: 1.5rem;
+    padding: 3rem 2rem;
 }
 
 .index-text {
     display: flex;
+    width: min(100%, 36rem);
     flex-direction: column;
     align-items: start;
-    gap: 7px;
+    gap: 1rem;
     & .index-title {
-        font-size: clamp(1.3rem, 3vw + 0.22rem, 3.5rem);
+        font-size: clamp(1.3rem, 8vw + 0.22rem, 3.5rem);
+        color: #321B24;
+        font-family: Georgia, "Times New Roman", serif;
+        line-height: 1.12;
     }
     & .index-subtitle {
-        margin-bottom: 1rem;
-        color: #6c757d;
+        color: #6F6765;
+        line-height: 1.6;
+    }
+    & button {
+        padding: 3%;
     }
 }
 
 .text-danger {
-    color: var(--fuchsia-red);
+    color: #90274C;
     font-weight: 600;
+}
+
+.index :deep(.btn-romantic) {
+    background-color: #90274C;
+}
+
+.index :deep(.btn-romantic:hover) {
+    background-color: #67213E;
 }
 
 .btn-gradient-overlay {
@@ -74,13 +91,19 @@ function loginWithGoogle() {
 
 @media (min-width: 768px) {
     .index {
+        height: auto;
         flex-direction: row;
         justify-content: center;
-        gap: 4rem;
+        gap: clamp(1.5rem, 4vw, 3rem);
+        padding: 4rem 1.5rem;
+    }
+
+    .index-text {
+        width: min(100%, 32rem);
     }
 
     .index-subtitle {
-        max-width: 700px;
+        max-width: 35rem;
         font-size: 1.2em;
     }
 }
