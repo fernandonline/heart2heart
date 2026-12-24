@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import FormImage from '@/components/formImage.vue'
-import FormTitle from '@/components/FormTitle.vue'
-import FormMessage from '@/components/formMessage.vue'
+import FormImage from '~/components/forms/formImage.vue'
+import FormTitle from '~/components/forms/FormTitle.vue'
+import FormMessage from '~/components/forms/formMessage.vue'
 
 const { loggedIn } = useUserSession()
 if (!loggedIn.value) {
