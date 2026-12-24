@@ -23,8 +23,8 @@ import { Heart, QrCode } from "lucide-vue-next";
     height: 120px;
     padding: 0.75rem;
     border-radius: 0.75rem;
-    border: 2px dashed rgba(114, 0, 38, 0.5);
-    background: rgba(247, 37, 133, 0.1);
+    border: 2px dashed rgba(144, 39, 76, 0.5);
+    background: #F6E9E5;
     backdrop-filter: blur(5px);
     position: relative;
     display: flex;
@@ -33,7 +33,7 @@ import { Heart, QrCode } from "lucide-vue-next";
 }
 
 .qr-icon {
-    color: #000;
+    color: #321B24;
     width: 100%;
     height: 100%;
 }
@@ -43,7 +43,7 @@ import { Heart, QrCode } from "lucide-vue-next";
     top: 0;
     right: 0;
     transform: translate(50%, -50%);
-    color: #dc3545;
+    color: #90274C;
     width: 24px;
     height: 24px;
 }
