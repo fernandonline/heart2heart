@@ -31,6 +31,158 @@ const dadosCompletos = ref<DadosDoCard>({
 
 const processando = ref(false)
 const erro = ref('')
+const reservandoVaga = ref(true)
+const reservaId = ref('')
+let inicializacaoReserva: Promise<void> | undefined
+let intervaloRenovacao: ReturnType<typeof setInterval> | undefined
+let saindoDaPagina = false
+
+function mensagemErroApi(error: unknown, fallback: string): string {
+    if (typeof error === 'object' && error !== null && 'data' in error) {
+        const data = error.data
+        if (typeof data === 'object' && data !== null && 'message' in data && typeof data.message === 'string') {
+            return data.message
+        }
+    }
+
+    return error instanceof Error ? error.message : fallback
+}
+
+function statusErroApi(error: unknown): number | undefined {
+    if (typeof error !== 'object' || error === null) {
+        return undefined
+    }
+
+    if ('statusCode' in error && typeof error.statusCode === 'number') {
+        return error.statusCode
+    }
+
+    if ('status' in error && typeof error.status === 'number') {
+        return error.status
+    }
+
+    if ('data' in error && typeof error.data === 'object' && error.data !== null &&
+        'statusCode' in error.data && typeof error.data.statusCode === 'number') {
+        return error.data.statusCode
+    }
+
+    return undefined
+}
+
+function pararRenovacao() {
+    if (intervaloRenovacao) {
+        clearInterval(intervaloRenovacao)
+        intervaloRenovacao = undefined
+    }
+}
+
+async function reservarVaga() {
+    reservandoVaga.value = true
+    erro.value = ''
+
+    try {
+        const reserva = await $fetch<{ id: string }>('/api/cards/reservations', {
+            method: 'POST',
+        })
+
+        if (saindoDaPagina) {
+            await $fetch(`/api/cards/reservations/${reserva.id}`, { method: 'DELETE' })
+            return
+        }
+
+        reservaId.value = reserva.id
+        intervaloRenovacao = setInterval(() => {
+            void renovarReserva()
+        }, 5 * 60 * 1000)
+    } catch (error: unknown) {
+        erro.value = mensagemErroApi(error, 'Não foi possível reservar uma vaga para seu card.')
+    } finally {
+        reservandoVaga.value = false
+    }
+}
+
+async function liberarReserva() {
+    const id = reservaId.value
+    if (!id) {
+        return
+    }
+
+    pararRenovacao()
+    await $fetch(`/api/cards/reservations/${id}`, { method: 'DELETE' })
+    reservaId.value = ''
+}
+
+async function renovarReserva(): Promise<boolean> {
+    const id = reservaId.value
+    if (!id) {
+        return false
+    }
+
+    try {
+        await $fetch(`/api/cards/reservations/${id}`, { method: 'PATCH' })
+        return true
+    } catch (error: unknown) {
+        erro.value = mensagemErroApi(error, 'Não foi possível confirmar sua vaga. Verifique sua conexão.')
+        if (statusErroApi(error) === 410) {
+            reservaId.value = ''
+            pararRenovacao()
+        }
+        return false
+    }
+}
+
+async function cancelarCriacao() {
+    if (processando.value) {
+        return
+    }
+
+    saindoDaPagina = true
+
+    try {
+        await inicializacaoReserva
+        await liberarReserva()
+    } catch (error: unknown) {
+        saindoDaPagina = false
+        erro.value = mensagemErroApi(error, 'Não foi possível liberar a vaga. Tente novamente.')
+        return
+    }
+
+    etapaAtual.value = 0
+    dadosCompletos.value = {
+        imageFile: null,
+        title: '',
+        date: '',
+        message: ''
+    }
+    erro.value = ''
+    await navigateTo('/dashboard')
+}
+
+function liberarReservaAoFecharAba(event: PageTransitionEvent) {
+    if (event.persisted) {
+        return
+    }
+
+    saindoDaPagina = true
+    const id = reservaId.value
+    if (!id) {
+        return
+    }
+
+    pararRenovacao()
+    reservaId.value = ''
+    void fetch(`/api/cards/reservations/${id}`, {
+        method: 'DELETE',
+        credentials: 'same-origin',
+        keepalive: true,
+    })
+}
+
+function renovarReservaAoVoltar(event: PageTransitionEvent) {
+    if (event.persisted && reservaId.value) {
+        void renovarReserva()
+    }
+}
 
 function irParaProximaEtapa(dadosDaEtapa: DadosDaEtapa) {
     // Salva os dados dessa etapa
@@ -83,6 +235,10 @@ async function processarTudo() {
     erro.value = ''
 
     try {
+        if (!reservaId.value || !(await renovarReserva())) {
+            throw new Error(erro.value || 'A reserva expirou. Volte ao painel e inicie novamente.')
+        }
+
         const imageFile = dadosCompletos.value.imageFile
         if (!imageFile) {
             throw new Error('Selecione uma imagem para continuar.')
@@ -92,22 +248,58 @@ async function processarTudo() {
         await $fetch('/api/cards/create', {
             method: 'POST',
             body: {
+                reservationId: reservaId.value,
                 imageUrl,
                 title: dadosCompletos.value.title,
                 date: dadosCompletos.value.date,
                 message: dadosCompletos.value.message
             }
         })
+        reservaId.value = ''
+        pararRenovacao()
+        processando.value = false
         alert('Card criado com sucesso!')
         navigateTo('/dashboard')
     } catch (error: unknown) {
         console.error('Erro:', error)
-        erro.value = error instanceof Error ? error.message : 'Erro ao criar card'
+        erro.value = mensagemErroApi(error, 'Erro ao criar card')
         alert(erro.value)
     } finally {
       processando.value = false
     }
 }
+
+onMounted(() => {
+    window.addEventListener('pagehide', liberarReservaAoFecharAba)
+    window.addEventListener('pageshow', renovarReservaAoVoltar)
+    inicializacaoReserva = reservarVaga()
+})
+
+onBeforeUnmount(() => {
+    pararRenovacao()
+    window.removeEventListener('pagehide', liberarReservaAoFecharAba)
+    window.removeEventListener('pageshow', renovarReservaAoVoltar)
+})
+
+onBeforeRouteLeave(async () => {
+    if (processando.value) {
+        erro.value = 'Aguarde o término do envio antes de sair.'
+        return false
+    }
+
+    saindoDaPagina = true
+    pararRenovacao()
+
+    try {
+        await inicializacaoReserva
+        await liberarReserva()
+        return true
+    } catch (error: unknown) {
+        saindoDaPagina = false
+        erro.value = mensagemErroApi(error, 'Não foi possível liberar a vaga. Tente novamente.')
+        return false
+    }
+})
 </script>
 
 <template>
@@ -118,6 +310,18 @@ async function processarTudo() {
         <p>Preencha as três etapas para preparar uma surpresa especial.</p>
       </header>
 
+      <div v-if="reservandoVaga" class="form-status" role="status" aria-live="polite">
+        Reservando uma vaga para seu card...
+      </div>
+
+      <div v-else-if="!reservaId" class="form-status form-status--error">
+        <p>{{ erro || 'Não há uma vaga reservada para este card.' }}</p>
+        <button type="button" class="btn-cancelar" @click="cancelarCriacao">
+          Voltar ao painel
+        </button>
+      </div>
+
+      <template v-else>
       <ol class="wizard-progress" aria-label="Progresso do formulário">
         <li
           v-for="(titulo, index) in titulosEtapas"
@@ -143,6 +347,7 @@ async function processarTudo() {
 
       <div v-if="!processando" class="wizard-content" aria-live="polite">
         <component
+          :key="etapaAtual"
           :is="etapas[etapaAtual]"
           :dados-iniciais="dadosCompletos"
           @proximo="irParaProximaEtapa"
@@ -163,6 +368,12 @@ async function processarTudo() {
         <h2>Processando seu card...</h2>
         <p>Estamos enviando a imagem e salvando os dados. Aguarde um instante.</p>
       </div>
+      <div v-if="!processando" class="form-actions">
+        <button type="button" class="btn-cancelar" @click="cancelarCriacao">
+          Cancelar criação
+        </button>
+      </div>
+      </template>
     </section>
   </main>
 </template>
@@ -257,6 +468,42 @@ async function processarTudo() {
   border-radius: 0.6rem;
   background: var(--color-error-background);
   color: var(--color-error-text);
+}
+
+.form-status {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.form-status--error {
+  border-radius: 0.6rem;
+  background: var(--color-error-background);
+  color: var(--color-error-text);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 1rem;
+}
+
+.btn-cancelar {
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--color-neutral-400);
+  border-radius: 0.6rem;
+  background: white;
+  color: var(--color-text-body);
+  font: inherit;
+  cursor: pointer;
+}
+
+.btn-cancelar:hover {
+  border-color: var(--ruby-red);
+  background: var(--color-button-hover-background);
 }
 
 .wizard-content {

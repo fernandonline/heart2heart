@@ -1,11 +1,14 @@
 import { connectDB } from '@/../server/utils/mongoose';
 import { User } from '@/../server/models/user';
 import { Card } from '@/../server/models/card';
+import { CardReservation } from '@/../server/models/cardReservation';
 import { generatePublicId } from '@/../server/utils/generatePublicId';
 import { getPublicCardUrl, getPublicSiteOrigin } from '@/../server/utils/getPublicCardUrl';
 import { enforceRateLimit, getRateLimitClientIp } from '@/../server/utils/rateLimit';
+import { withCardQuotaLock } from '@/../server/utils/cardQuota';
 
 interface CreateCardBody {
+  reservationId: string
   imageUrl: string
   title: string
   message: string
@@ -15,7 +18,7 @@ interface CreateCardBody {
 function invalidBody(): never {
   throw createError({
     statusCode: 400,
-    message: 'Informe uma imagem do Cloudinary, título, mensagem e data válidos.'
+    message: 'Informe uma reserva, imagem do Cloudinary, título, mensagem e data válidos.'
   })
 }
 
@@ -25,6 +28,7 @@ function validateCreateCardBody(body: unknown): CreateCardBody {
   }
 
   const input = body as Record<string, unknown>
+  const reservationId = typeof input.reservationId === 'string' ? input.reservationId : ''
   const imageUrl = typeof input.imageUrl === 'string' ? input.imageUrl.trim() : ''
   const title = typeof input.title === 'string' ? input.title.trim() : ''
   const message = typeof input.message === 'string' ? input.message.trim() : ''
@@ -39,6 +43,7 @@ function validateCreateCardBody(body: unknown): CreateCardBody {
 
   const date = new Date(`${dateValue}T00:00:00.000Z`)
   if (
+    !/^[\da-f]{24}$/i.test(reservationId) ||
     parsedImageUrl.protocol !== 'https:' ||
     parsedImageUrl.hostname !== 'res.cloudinary.com' ||
     imageUrl.length > 2048 ||
@@ -53,7 +58,7 @@ function validateCreateCardBody(body: unknown): CreateCardBody {
     return invalidBody()
   }
 
-  return { imageUrl, title, message, date }
+  return { reservationId, imageUrl, title, message, date }
 }
 
 function isPublicIdCollision(error: unknown): boolean {
@@ -100,6 +105,7 @@ export default defineEventHandler(async (event) => {
     })
   }
   
+  const { reservationId, ...cardBody } = body
   let card
   let cardUrl = ''
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -107,11 +113,33 @@ export default defineEventHandler(async (event) => {
     cardUrl = getPublicCardUrl(siteOrigin, publicId)
 
     try {
-      card = await Card.create({
-        userId: dbUser._id,
-        ...body,
-        publicId,
-        active: true,
+      card = await withCardQuotaLock(dbUser._id, async (session) => {
+        const reservation = await CardReservation.findOne({
+          _id: reservationId,
+          userId: dbUser._id,
+          expiresAt: { $gt: new Date() },
+        }).session(session)
+
+        if (!reservation) {
+          throw createError({
+            statusCode: 409,
+            message: 'Sua reserva expirou ou foi cancelada. Volte ao painel e inicie novamente.',
+          })
+        }
+
+        const [createdCard] = await Card.create([{
+          userId: dbUser._id,
+          ...cardBody,
+          publicId,
+          active: true,
+        }], { session })
+
+        await CardReservation.deleteOne({
+          _id: reservation._id,
+          userId: dbUser._id,
+        }, { session })
+
+        return createdCard
       })
       break
     } catch (error) {

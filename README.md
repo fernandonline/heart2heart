@@ -6,6 +6,7 @@ Projeto pessoal para criar cartões digitais com imagem, título, data e mensage
 
 - Login com Google e sessão em cookie.
 - Criação de cartões com imagem enviada ao Cloudinary.
+- Limite de três cartões ativos por usuário, configurável; cancelar a criação ou remover um cartão libera a vaga.
 - Listagem e remoção lógica dos cartões do usuário.
 - Link público para visualizar cada cartão sem login.
 - QR code para compartilhar os cartões: ainda precisa ser implementado.
@@ -24,7 +25,7 @@ Aplicação Nuxt 4 em um único repositório:
 ### Fluxos principais
 
 1. **Login:** `/auth/google` autentica com o Google, cria ou atualiza o usuário, substitui a sessão anterior e redireciona para `/dashboard`. A sessão selada expira após sete dias.
-2. **Criação:** o navegador envia a imagem diretamente ao Cloudinary; depois, `POST /api/cards/create` valida os dados e grava o cartão.
+2. **Criação:** ao abrir `/form`, a API reserva uma das três vagas ativas do usuário. A reserva é renovada enquanto o formulário está aberto; cancelar ou sair tenta liberá-la, e ela expira após 30 minutos sem renovação como proteção caso o navegador feche sem conseguir enviar a liberação. O navegador envia a imagem diretamente ao Cloudinary; depois, `POST /api/cards/create` valida os dados, converte a reserva em cartão e grava o cartão. Remover um cartão libera uma vaga.
 3. **Compartilhamento:** cada cartão tem um identificador público e uma URL `/card/:publicId`. A página pública não exige login.
 4. **Remoção:** `DELETE /api/cards/:id` verifica a sessão e a propriedade do cartão, e faz uma exclusão lógica.
 
@@ -36,6 +37,9 @@ Aplicação Nuxt 4 em um único repositório:
 | `GET /api/cards/mycard` | Sim | Lista os cartões ativos, incluindo a data escolhida e `createdAt` |
 | `GET /api/cards/:publicId` | Não | Retorna imagem, título, data e mensagem do cartão ativo |
 | `DELETE /api/cards/:id` | Sim, proprietário | Desativa o cartão |
+| `POST /api/cards/reservations` | Sim | Reserva uma vaga para iniciar a criação |
+| `PATCH /api/cards/reservations/:id` | Sim, proprietário | Renova a reserva enquanto o formulário está aberto |
+| `DELETE /api/cards/reservations/:id` | Sim, proprietário | Libera uma vaga reservada |
 
 Os títulos são limitados a 100 caracteres e as mensagens a 5.000. `date` é a data escolhida pelo usuário; `createdAt` registra automaticamente quando o cartão foi criado. O cartão também guarda o identificador público, a URL da imagem, o conteúdo e o estado de exclusão; o usuário é identificado pelo ID do Google.
 
@@ -74,6 +78,7 @@ Nuxt 4, Vue 3, TypeScript, MongoDB/Mongoose, `nuxt-auth-utils`, OAuth Google e C
    MONGODB_URI=
    NUXT_OAUTH_GOOGLE_CLIENT_ID=
    NUXT_OAUTH_GOOGLE_CLIENT_SECRET=
+   NUXT_CARD_QUOTA_ACTIVE_PER_USER=3
    CLOUDINARY_CLOUD_NAME=
    CLOUDINARY_UPLOAD_PRESET=
    NUXT_PUBLIC_SITE_URL=http://localhost:3000
@@ -91,3 +96,5 @@ Nuxt 4, Vue 3, TypeScript, MongoDB/Mongoose, `nuxt-auth-utils`, OAuth Google e C
 Abra `http://localhost:3000`. Para validar o build, execute `npm run build`.
 
 `NUXT_PUBLIC_SITE_URL` define a origem dos links públicos dos cartões. Em produção, configure-a com a URL HTTPS do site. Nunca coloque credenciais privadas ou valores reais de `.env` no Git.
+`NUXT_CARD_QUOTA_ACTIVE_PER_USER` define o limite de cartões ativos por usuário; o padrão é 3. Ajustar esse valor não desativa nem apaga cartões existentes.
+O controle concorrente das vagas usa transações MongoDB; a instância precisa ser um replica set ou cluster compatível. O MongoDB Atlas atende a esse requisito.

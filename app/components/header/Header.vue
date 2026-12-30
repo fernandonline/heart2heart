@@ -201,6 +201,7 @@
 
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue'
+import { isNavigationFailure } from 'vue-router'
 import Button from '@/components/ui/Button.vue'
 
 const { user, loggedIn, clear } = useUserSession();
@@ -226,8 +227,12 @@ onUnmounted(() => document.removeEventListener('click', handleOutsideClick))
 
 async function userLogout() {
   closeMenu()
+  const navigation = await navigateTo('/')
+  if (navigation === false || (navigation && isNavigationFailure(navigation))) {
+    return
+  }
+
   await clear()
-  navigateTo('/')
 }
 
 function loginWithGoogle() {

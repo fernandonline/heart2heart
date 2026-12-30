@@ -10,6 +10,9 @@ export default defineNuxtConfig({
     rateLimit: {
       trustProxyHeaders: false,
     },
+    cardQuota: {
+      activePerUser: 3,
+    },
     oauth: {
       google: {
         clientId: process.env.NUXT_OAUTH_GOOGLE_CLIENT_ID,
