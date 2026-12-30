@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto'
 import { isIP } from 'node:net'
-import { getRequestIP, setResponseHeader, type H3Event } from 'h3'
-import { RateLimit } from '@/../server/models/rateLimit'
+import { getRequestHeader, getRequestHost, setResponseHeader, type H3Event } from 'h3'
+import { RateLimit, type RateLimitRecord } from '@/../server/models/rateLimit'
 import { connectDB } from '@/../server/utils/mongoose'
 
 interface RateLimitOptions {
@@ -35,18 +35,97 @@ function isDuplicateKeyError(error: unknown): boolean {
 
 export function getRateLimitClientIp(event: H3Event): string {
   const { rateLimit } = useRuntimeConfig(event)
-  const ip = getRequestIP(event, {
-    xForwardedFor: rateLimit.trustProxyHeaders,
-  })
+  const contextAddress = event.context.clientAddress
+  const socketAddress = event.node.req.socket.remoteAddress
+  const directAddress = typeof contextAddress === 'string' && contextAddress
+    ? contextAddress
+    : socketAddress
 
-  if (!ip || !isIP(ip)) {
+  if (!directAddress && isLocalDevelopmentHost(event)) {
+    return '127.0.0.1'
+  }
+
+  if (!directAddress || !isIP(directAddress)) {
     throw createError({
       statusCode: 503,
       message: 'Não foi possível verificar a origem da solicitação.',
     })
   }
 
-  return ip
+  const normalizedDirectAddress = normalizeIp(directAddress)
+  if (typeof contextAddress === 'string' && contextAddress) {
+    return normalizedDirectAddress
+  }
+
+  if (!rateLimit.trustProxyHeaders || !socketAddress) {
+    return normalizedDirectAddress
+  }
+
+  const trustedProxyAddresses = getTrustedProxyAddresses()
+  if (!trustedProxyAddresses.has(normalizedDirectAddress)) {
+    return normalizedDirectAddress
+  }
+
+  const forwardedFor = getRequestHeader(event, 'x-forwarded-for')
+  if (!forwardedFor) {
+    return normalizedDirectAddress
+  }
+
+  const forwardedAddresses = forwardedFor.split(',').map((address) => address.trim())
+  if (forwardedAddresses.some((address) => !isIP(address))) {
+    return normalizedDirectAddress
+  }
+
+  const addressChain = [...forwardedAddresses.map(normalizeIp), normalizedDirectAddress]
+  let clientAddressIndex = addressChain.length - 1
+
+  while (clientAddressIndex > 0) {
+    const address = addressChain[clientAddressIndex]
+    if (!address || !trustedProxyAddresses.has(address)) {
+      break
+    }
+
+    clientAddressIndex--
+  }
+
+  return addressChain[clientAddressIndex] ?? normalizedDirectAddress
+}
+
+function normalizeIp(ip: string): string {
+  const normalizedIp = ip.toLowerCase()
+  if (normalizedIp.startsWith('::ffff:') && isIP(normalizedIp.slice(7)) === 4) {
+    return normalizedIp.slice(7)
+  }
+
+  return normalizedIp
+}
+
+function getTrustedProxyAddresses(): Set<string> {
+  const addresses = process.env.NUXT_RATE_LIMIT_TRUSTED_PROXY_IPS || ''
+  return new Set(
+    addresses
+      .split(',')
+      .map((address) => address.trim())
+      .filter((address) => isIP(address))
+      .map(normalizeIp),
+  )
+}
+
+function isLocalDevelopmentHost(event: H3Event): boolean {
+  if (process.env.NODE_ENV !== 'development') {
+    return false
+  }
+
+  try {
+    const hostname = new URL(`http://${getRequestHost(event, { xForwardedHost: false })}`)
+      .hostname
+      .replace(/^\[|\]$/g, '')
+      .toLowerCase()
+
+    return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1'
+  } catch {
+    return false
+  }
 }
 
 export async function enforceRateLimit(
@@ -67,16 +146,15 @@ export async function enforceRateLimit(
     .update(`${identity}:${windowStart}`)
     .digest('hex')}`
   const expiresAt = new Date(windowStart + windowMs * 2)
-
   await connectDB()
   await ensureIndexes()
 
-  let counter
+  let counter: Pick<RateLimitRecord, 'count'> | null
   try {
     counter = await RateLimit.findOneAndUpdate(
       { key, count: { $lt: limit } },
       { $inc: { count: 1 }, $setOnInsert: { expiresAt } },
-      { upsert: true, new: true },
+      { upsert: true, returnDocument: 'after' },
     ).select('count').lean()
   } catch (error) {
     if (!isDuplicateKeyError(error)) {
@@ -86,7 +164,7 @@ export async function enforceRateLimit(
     counter = await RateLimit.findOneAndUpdate(
       { key, count: { $lt: limit } },
       { $inc: { count: 1 } },
-      { new: true },
+      { returnDocument: 'after' },
     ).select('count').lean()
   }
 
@@ -95,7 +173,7 @@ export async function enforceRateLimit(
   }
 
   const retryAfter = Math.max(1, Math.ceil((windowStart + windowMs - now) / 1000))
-  setResponseHeader(event, 'Retry-After', String(retryAfter))
+  setResponseHeader(event, 'Retry-After', retryAfter)
   throw createError({
     statusCode: 429,
     message: 'Muitas solicitações. Tente novamente em instantes.',
