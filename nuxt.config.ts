@@ -4,6 +4,12 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   devServer: { host: 'localhost' },
   runtimeConfig: {
+    session: {
+      maxAge: 60 * 60 * 24 * 7,
+    },
+    rateLimit: {
+      trustProxyHeaders: false,
+    },
     oauth: {
       google: {
         clientId: process.env.NUXT_OAUTH_GOOGLE_CLIENT_ID,

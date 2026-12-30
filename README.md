@@ -17,13 +17,14 @@ Aplicação Nuxt 4 em um único repositório:
 - `app/`: páginas, layouts e componentes Vue.
 - `server/routes/auth/`: início do OAuth Google e logout.
 - `server/api/cards/`: criação, listagem, leitura pública e remoção de cartões.
-- `server/models/`: modelos Mongoose de usuários e cartões.
-- `server/utils/`: conexão MongoDB, geração de identificadores e URLs públicas.
+- `server/models/`: modelos Mongoose de usuários, cartões e contadores de limite de requisições.
+- `server/utils/`: conexão MongoDB, geração de identificadores, URLs públicas e rate limiting.
+- `app/middleware/auth.ts`: protege as páginas `/dashboard` e `/form`.
 
 ### Fluxos principais
 
-1. **Login:** `/auth/google` autentica com o Google, cria a sessão e redireciona para `/dashboard`.
-2. **Criação:** o navegador envia a imagem diretamente ao Cloudinary; depois, `POST /api/cards/create` valida os dados e grava o cartão. O usuário é criado no banco quando cria o primeiro cartão.
+1. **Login:** `/auth/google` autentica com o Google, cria ou atualiza o usuário, substitui a sessão anterior e redireciona para `/dashboard`. A sessão selada expira após sete dias.
+2. **Criação:** o navegador envia a imagem diretamente ao Cloudinary; depois, `POST /api/cards/create` valida os dados e grava o cartão.
 3. **Compartilhamento:** cada cartão tem um identificador público e uma URL `/card/:publicId`. A página pública não exige login.
 4. **Remoção:** `DELETE /api/cards/:id` verifica a sessão e a propriedade do cartão, e faz uma exclusão lógica.
 
@@ -31,12 +32,14 @@ Aplicação Nuxt 4 em um único repositório:
 
 | Rota | Sessão | Função |
 |---|---|---|
-| `POST /api/cards/create` | Sim | Valida e cria um cartão e, se necessário, o usuário |
+| `POST /api/cards/create` | Sim | Valida e cria um cartão |
 | `GET /api/cards/mycard` | Sim | Lista os cartões ativos, incluindo a data escolhida e `createdAt` |
 | `GET /api/cards/:publicId` | Não | Retorna imagem, título, data e mensagem do cartão ativo |
 | `DELETE /api/cards/:id` | Sim, proprietário | Desativa o cartão |
 
 Os títulos são limitados a 100 caracteres e as mensagens a 5.000. `date` é a data escolhida pelo usuário; `createdAt` registra automaticamente quando o cartão foi criado. O cartão também guarda o identificador público, a URL da imagem, o conteúdo e o estado de exclusão; o usuário é identificado pelo ID do Google.
+
+As APIs de cartões aplicam limites por janela com contadores atômicos no MongoDB e respondem com HTTP 429 e `Retry-After` quando o limite é excedido. Os limites iniciais são: criação (5/minuto por conta e 10/minuto por IP), listagem (60/minuto por conta), leitura pública (120/minuto por IP) e remoção (10/minuto por conta). Os registros expiram por índice TTL. Isso acrescenta operações ao MongoDB, portanto monitore a cota do plano gratuito. O rate limiting da aplicação não substitui a proteção DDoS/WAF da hospedagem; configure-a no provedor de deploy. `NUXT_RATE_LIMIT_TRUST_PROXY_HEADERS` deve ser ativada somente quando a aplicação estiver atrás de um proxy confiável que sobrescreve `X-Forwarded-For`.
 
 ## Stack
 

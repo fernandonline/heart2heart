@@ -2,9 +2,17 @@ import { connectDB } from '@/../server/utils/mongoose';
 import { User } from '@/../server/models/user';
 import { Card } from '@/../server/models/card';
 import { getPublicCardUrl, getPublicSiteOrigin } from '@/../server/utils/getPublicCardUrl';
+import { enforceRateLimit } from '@/../server/utils/rateLimit';
 
 export default defineEventHandler(async (event) => {
   const { user } = await requireUserSession(event)
+  await enforceRateLimit(event, {
+    scope: 'cards:list:user',
+    identity: user.id,
+    limit: 60,
+    windowMs: 60_000,
+  })
+
   const config = useRuntimeConfig(event)
   const siteOrigin = getPublicSiteOrigin(config.public.siteUrl)
   

@@ -3,6 +3,7 @@ import { User } from '@/../server/models/user';
 import { Card } from '@/../server/models/card';
 import { generatePublicId } from '@/../server/utils/generatePublicId';
 import { getPublicCardUrl, getPublicSiteOrigin } from '@/../server/utils/getPublicCardUrl';
+import { enforceRateLimit, getRateLimitClientIp } from '@/../server/utils/rateLimit';
 
 interface CreateCardBody {
   imageUrl: string
@@ -68,6 +69,20 @@ function isPublicIdCollision(error: unknown): boolean {
 
 export default defineEventHandler(async (event) => {
   const { user } = await requireUserSession(event)
+  const clientIp = getRateLimitClientIp(event)
+  await enforceRateLimit(event, {
+    scope: 'cards:create:ip',
+    identity: clientIp,
+    limit: 10,
+    windowMs: 60_000,
+  })
+  await enforceRateLimit(event, {
+    scope: 'cards:create:user',
+    identity: user.id,
+    limit: 5,
+    windowMs: 60_000,
+  })
+
   const body = validateCreateCardBody(await readBody<unknown>(event))
   const config = useRuntimeConfig(event)
   const siteOrigin = getPublicSiteOrigin(config.public.siteUrl)

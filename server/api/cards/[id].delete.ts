@@ -1,6 +1,7 @@
 import { connectDB } from '@/../server/utils/mongoose'
 import { Card } from '@/../server/models/card'
 import { User } from '@/../server/models/user'
+import { enforceRateLimit } from '@/../server/utils/rateLimit'
 
 export default defineEventHandler(async (event) => {
     const { user } = await requireUserSession(event)
@@ -18,7 +19,14 @@ export default defineEventHandler(async (event) => {
             message: 'ID do card inválido'
         })
     }
-  
+
+    await enforceRateLimit(event, {
+        scope: 'cards:delete:user',
+        identity: user.id,
+        limit: 10,
+        windowMs: 60_000,
+    })
+
     await connectDB()
   
     const dbUser = await User.findOne({ googleId: user.id })

@@ -3,10 +3,7 @@ import FormImage from '~/components/forms/formImage.vue'
 import FormTitle from '~/components/forms/FormTitle.vue'
 import FormMessage from '~/components/forms/formMessage.vue'
 
-const { loggedIn } = useUserSession()
-if (!loggedIn.value) {
-    navigateTo('/')
-}
+definePageMeta({ middleware: 'auth' })
 
 const config = useRuntimeConfig()
 const etapaAtual = ref(0)
@@ -38,8 +35,6 @@ const erro = ref('')
 function irParaProximaEtapa(dadosDaEtapa: DadosDaEtapa) {
     // Salva os dados dessa etapa
     Object.assign(dadosCompletos.value, dadosDaEtapa)
-    
-    console.log(`✅ Etapa ${etapaAtual.value + 1} concluída:`, dadosDaEtapa)
 
     if (etapaAtual.value === etapas.length - 1) {
         processarTudo()
@@ -56,8 +51,6 @@ function voltarEtapa() {
 }
 
 async function uploadImage(file: File): Promise<string> {
-    console.log('Fazendo upload da imagem...')
-    
     const cloudName = config.public.cloudnaryName
     const uploadPreset = config.public.uploadPreset
     
@@ -78,7 +71,6 @@ async function uploadImage(file: File): Promise<string> {
     }
 
     const data = await response.json()
-    console.log('Upload concluído!')
     
     return data.secure_url
 }

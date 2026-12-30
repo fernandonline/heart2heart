@@ -1,8 +1,5 @@
 <script setup>
-const { loggedIn } = useUserSession()
-if (!loggedIn.value) {
-  navigateTo('/')
-}
+definePageMeta({ middleware: 'auth' })
 
 function copiarLink(url) {
   navigator.clipboard.writeText(url)
