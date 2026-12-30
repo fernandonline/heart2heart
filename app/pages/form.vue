@@ -158,11 +158,7 @@ async function cancelarCriacao() {
     await navigateTo('/dashboard')
 }
 
-function liberarReservaAoFecharAba(event: PageTransitionEvent) {
-    if (event.persisted) {
-        return
-    }
-
+function liberarReservaAoSairDaPagina() {
     saindoDaPagina = true
     const id = reservaId.value
     if (!id) {
@@ -178,9 +174,16 @@ function liberarReservaAoFecharAba(event: PageTransitionEvent) {
     })
 }
 
-function renovarReservaAoVoltar(event: PageTransitionEvent) {
-    if (event.persisted && reservaId.value) {
-        void renovarReserva()
+function reservarVagaAoVoltar(event: PageTransitionEvent) {
+    if (event.persisted) {
+        saindoDaPagina = false
+        const inicializacaoAnterior = inicializacaoReserva
+        inicializacaoReserva = (async () => {
+            await inicializacaoAnterior
+            if (!reservaId.value) {
+                await reservarVaga()
+            }
+        })()
     }
 }
 
@@ -270,15 +273,15 @@ async function processarTudo() {
 }
 
 onMounted(() => {
-    window.addEventListener('pagehide', liberarReservaAoFecharAba)
-    window.addEventListener('pageshow', renovarReservaAoVoltar)
+    window.addEventListener('pagehide', liberarReservaAoSairDaPagina)
+    window.addEventListener('pageshow', reservarVagaAoVoltar)
     inicializacaoReserva = reservarVaga()
 })
 
 onBeforeUnmount(() => {
     pararRenovacao()
-    window.removeEventListener('pagehide', liberarReservaAoFecharAba)
-    window.removeEventListener('pageshow', renovarReservaAoVoltar)
+    window.removeEventListener('pagehide', liberarReservaAoSairDaPagina)
+    window.removeEventListener('pageshow', reservarVagaAoVoltar)
 })
 
 onBeforeRouteLeave(async () => {

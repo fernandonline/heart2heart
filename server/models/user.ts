@@ -1,6 +1,14 @@
 import mongoose from 'mongoose'
 
-const userSchema = new mongoose.Schema({
+export interface UserRecord {
+  googleId: string
+  email: string
+  name: string
+  urlPic?: string
+  cardQuotaRevision?: number
+}
+
+const userSchema = new mongoose.Schema<UserRecord>({
   googleId: { type: String, required: true, unique: true },
   email: { type: String, required: true },
   name: { type: String, required: true },
@@ -10,4 +18,6 @@ const userSchema = new mongoose.Schema({
   timestamps: true
 })
 
-export const User = mongoose.models.User || mongoose.model('User', userSchema)
+const existingUserModel = mongoose.models.User as mongoose.Model<UserRecord> | undefined
+
+export const User = existingUserModel ?? mongoose.model<UserRecord>('User', userSchema)

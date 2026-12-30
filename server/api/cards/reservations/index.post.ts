@@ -35,29 +35,34 @@ export default defineEventHandler(async (event) => {
   )
   const limit = getActiveCardLimit(event)
 
-  const reservation = await withCardQuotaLock(dbUser._id, async (session) => {
+  const { reservation, activeCards } = await withCardQuotaLock(dbUser._id, async (session) => {
+    await CardReservation.deleteMany({ userId: dbUser._id }, { session })
+
     const now = new Date()
     const activeCards = await Card.countDocuments({
       userId: dbUser._id,
       active: true,
     }).session(session)
-    const pendingReservations = await CardReservation.countDocuments({
-      userId: dbUser._id,
-      expiresAt: { $gt: now },
-    }).session(session)
 
-    if (activeCards + pendingReservations >= limit) {
-      throw createError({
-        statusCode: 409,
-        message: `Você já tem o limite de ${limit} cards ativos. Remova um card para criar outro.`,
-      })
+    if (activeCards >= limit) {
+      return { reservation: null, activeCards }
     }
 
-    return CardReservation.create({
+    const reservation = new CardReservation({
       userId: dbUser._id,
       expiresAt: new Date(now.getTime() + CARD_RESERVATION_TTL_MS),
-    }, { session })
+    })
+
+    await reservation.save({ session })
+    return { reservation, activeCards }
   })
+
+  if (!reservation) {
+    throw createError({
+      statusCode: 409,
+      message: `Você já tem ${activeCards} cards ativos, atingindo o limite de ${limit}. Remova um card antes de criar outro.`,
+    })
+  }
 
   return {
     id: reservation._id.toString(),

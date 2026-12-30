@@ -25,7 +25,7 @@ Aplicação Nuxt 4 em um único repositório:
 ### Fluxos principais
 
 1. **Login:** `/auth/google` autentica com o Google, cria ou atualiza o usuário, substitui a sessão anterior e redireciona para `/dashboard`. A sessão selada expira após sete dias.
-2. **Criação:** ao abrir `/form`, a API reserva uma das três vagas ativas do usuário. A reserva é renovada enquanto o formulário está aberto; cancelar ou sair tenta liberá-la, e ela expira após 30 minutos sem renovação como proteção caso o navegador feche sem conseguir enviar a liberação. O navegador envia a imagem diretamente ao Cloudinary; depois, `POST /api/cards/create` valida os dados, converte a reserva em cartão e grava o cartão. Remover um cartão libera uma vaga.
+2. **Criação:** ao abrir `/form`, a API reserva uma das três vagas ativas do usuário, mantendo no máximo uma reserva por usuário. Iniciar outra criação substitui e invalida a reserva anterior, então somente o formulário mais recente pode ser concluído. A reserva é renovada enquanto o formulário está aberto; cancelar ou sair tenta liberá-la imediatamente, e ela expira após 30 minutos sem renovação como proteção caso o navegador feche sem conseguir enviar a liberação. Ao voltar a um formulário restaurado pelo navegador, a vaga é reservada novamente. O navegador envia a imagem diretamente ao Cloudinary; depois, `POST /api/cards/create` valida os dados, converte a reserva em cartão e grava o cartão. Remover um cartão libera uma vaga.
 3. **Compartilhamento:** cada cartão tem um identificador público e uma URL `/card/:publicId`. A página pública não exige login.
 4. **Remoção:** `DELETE /api/cards/:id` verifica a sessão e a propriedade do cartão, e faz uma exclusão lógica.
 
@@ -37,7 +37,7 @@ Aplicação Nuxt 4 em um único repositório:
 | `GET /api/cards/mycard` | Sim | Lista os cartões ativos, incluindo a data escolhida e `createdAt` |
 | `GET /api/cards/:publicId` | Não | Retorna imagem, título, data e mensagem do cartão ativo |
 | `DELETE /api/cards/:id` | Sim, proprietário | Desativa o cartão |
-| `POST /api/cards/reservations` | Sim | Reserva uma vaga para iniciar a criação |
+| `POST /api/cards/reservations` | Sim | Reserva uma vaga para iniciar a criação; substitui a reserva anterior do usuário |
 | `PATCH /api/cards/reservations/:id` | Sim, proprietário | Renova a reserva enquanto o formulário está aberto |
 | `DELETE /api/cards/reservations/:id` | Sim, proprietário | Libera uma vaga reservada |
 
